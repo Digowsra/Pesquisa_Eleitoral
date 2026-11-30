@@ -66,9 +66,7 @@ class ResultadosActivity : AppCompatActivity() {
             tvTotalPesquisas.text =
                 "Total de pesquisas: ${pesquisas.size}"
 
-            // ----------------------------
             // PESQUISA ESPONTÂNEA
-            // ----------------------------
 
             val espontaneos = pesquisas
                 .map { it.candidatoEspontaneo.trim() }
@@ -78,12 +76,9 @@ class ResultadosActivity : AppCompatActivity() {
                 .toSortedMap(String.CASE_INSENSITIVE_ORDER)
 
             tvResultadoEspontanea.text =
-                formatarResultados(espontaneos)
+                formatarResultados(espontaneos, pesquisas.size)
 
-
-            // ----------------------------
             // PESQUISA ESTIMULADA
-            // ----------------------------
 
             val estimulados = pesquisas
                 .mapNotNull { it.candidatoEstimulado }
@@ -94,12 +89,9 @@ class ResultadosActivity : AppCompatActivity() {
                 .toSortedMap(String.CASE_INSENSITIVE_ORDER)
 
             tvResultadoEstimulada.text =
-                formatarResultados(estimulados)
+                formatarResultados(estimulados, pesquisas.size)
 
-
-            // ----------------------------
             // PROBLEMAS
-            // ----------------------------
 
             val problemas = pesquisas
                 .mapNotNull { it.problemas }
@@ -110,20 +102,27 @@ class ResultadosActivity : AppCompatActivity() {
                 .toSortedMap(String.CASE_INSENSITIVE_ORDER)
 
             tvResultadoProblemas.text =
-                formatarResultados(problemas)
+                formatarResultados(problemas, pesquisas.size)
         }
     }
 
     private fun formatarResultados(
-        resultados: Map<String, Int>
-    ): String {
+        resultados: Map<String, Int>,
+        totalPesquisas: Int
+        ): String {
 
-        if (resultados.isEmpty()) {
+        if (resultados.isEmpty() || totalPesquisas == 0) {
             return "Nenhum resultado disponível."
         }
 
         return resultados.entries.joinToString("\n") { resultado ->
-            "${resultado.key}: ${resultado.value}"
+
+            val quantidade = resultado.value
+
+            val porcentagem =
+                (quantidade.toDouble() / totalPesquisas) * 100
+
+            "${resultado.key}: $quantidade (%.1f%%)".format(porcentagem)
         }
     }
 }
